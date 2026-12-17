@@ -1,0 +1,21 @@
+{
+  "info": { "name": "CampusFlow Student Management API", "description": "Authentication, dashboard and student directory endpoints. Set baseUrl to http://localhost:5000/api. Login or use Guest access to capture a bearer token.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:5000/api" }, { "key": "token", "value": "" }, { "key": "studentId", "value": "" }],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Authentication", "item": [
+      { "name": "Admin login", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@campusflow.demo\",\n  \"password\": \"Campus123!\"\n}" }, "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Continue as guest", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/auth/guest" } },
+      { "name": "Current user", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" } }
+    ] },
+    { "name": "Dashboard summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/dashboard" } },
+    { "name": "Students", "item": [
+      { "name": "List students", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/students?q=" } },
+      { "name": "Get student by ID", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/students/{{studentId}}" } },
+      { "name": "Create student (admin)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('studentId', pm.response.json().data.student._id);"] } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jordan Lee\",\n  \"email\": \"jordan.lee@campus.edu\",\n  \"dateOfBirth\": \"2004-05-12\",\n  \"course\": \"Computer Science\",\n  \"enrollmentDate\": \"2024-08-19\",\n  \"status\": \"Active\"\n}" }, "url": "{{baseUrl}}/students" } },
+      { "name": "Update student (admin)", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"course\": \"Data Science\"\n}" }, "url": "{{baseUrl}}/students/{{studentId}}" } },
+      { "name": "Delete student (admin)", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/students/{{studentId}}" } }
+    ] },
+    { "name": "Example error — 404 route", "request": { "method": "GET", "url": "{{baseUrl}}/does-not-exist" } }
+  ]
+}
